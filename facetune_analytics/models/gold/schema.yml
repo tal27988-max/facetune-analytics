@@ -1,0 +1,233 @@
+version: 2
+
+models:
+
+  - name: dim_users
+    description: >
+      User dimension containing registration and acquisition
+      attributes. Grain: one row per user.
+
+    columns:
+      - name: user_id
+        description: Unique user identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: signup_date
+        description: User registration date.
+        data_tests:
+          - not_null
+
+      - name: signup_year
+        description: Registration year.
+
+      - name: signup_month
+        description: Registration month number.
+
+      - name: signup_cohort
+        description: First day of the registration month.
+        data_tests:
+          - not_null
+
+      - name: country
+        description: User country.
+
+      - name: platform
+        description: User application platform.
+
+      - name: acquisition_channel
+        description: User acquisition channel.
+
+
+  - name: fct_trial_conversion
+    description: >
+      User-level fact table supporting trial-to-paid
+      conversion analysis. Grain: one row per user.
+
+    columns:
+      - name: user_id
+        description: Foreign key to dim_users.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+
+      - name: days_to_paid
+        description: Number of days until conversion.
+
+      - name: has_started_trial
+        description: Indicates whether the user started a trial.
+
+      - name: is_conversion_eligible
+        description: Indicates eligibility for conversion measurement.
+
+      - name: is_converted
+        description: Indicates successful conversion.
+
+      - name: trial_count
+        description: Trial user count indicator.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+      - name: eligible_trial_count
+        description: Eligible trial user count indicator.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+      - name: converted_count
+        description: Converted user count indicator.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+
+  - name: fct_paid_subscriptions
+    description: >
+      Paid subscription fact table containing lifecycle
+      and aggregated payment metrics.
+      Grain: one row per subscription.
+
+    columns:
+      - name: subscription_id
+        description: Unique subscription identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: Foreign key to dim_users.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+
+      - name: plan
+        description: Subscription billing plan.
+        data_tests:
+          - accepted_values:
+              values: ['monthly', 'annual']
+
+      - name: trial_started_at
+        description: Trial start timestamp.
+
+      - name: paid_started_at
+        description: Paid subscription start timestamp.
+        data_tests:
+          - not_null
+
+      - name: cancelled_at
+        description: Subscription cancellation timestamp.
+
+      - name: first_payment_at
+        description: First recorded payment timestamp.
+
+      - name: last_payment_at
+        description: Last recorded payment timestamp.
+
+      - name: status_as_of_nov30
+        description: Subscription status as of November 30.
+
+      - name: price_usd
+        description: Subscription price in USD.
+
+      - name: total_payments
+        description: Number of recorded payments.
+        data_tests:
+          - not_null
+
+      - name: total_revenue_usd
+        description: Total recorded revenue in USD.
+        data_tests:
+          - not_null
+
+      - name: subscription_count
+        description: Subscription count indicator.
+        data_tests:
+          - not_null
+
+      - name: has_paid
+        description: Indicates whether a payment was recorded.
+        data_tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+      - name: days_to_paid
+        description: Days between trial and paid subscription start.
+
+
+  - name: fct_monthly_paid_users
+    description: >
+      Monthly paid customer activity fact table supporting
+      active users, retention and churn analysis.
+      Grain: one row per user per active month.
+
+    data_tests:
+      - unique:
+          column_name: "user_id || '|' || TO_CHAR(month_date, 'YYYY-MM-DD')"
+
+    columns:
+      - name: user_id
+        description: Foreign key to dim_users.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+
+      - name: month_date
+        description: First day of the reporting month.
+        data_tests:
+          - not_null
+
+      - name: is_active_during_month
+        description: Indicates paid activity during the month.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [1]
+              quote: false
+
+      - name: is_active_start
+        description: Indicates paid activity at month start.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+      - name: is_active_end
+        description: Indicates paid activity at month end.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+      - name: is_retained
+        description: Indicates a customer retained during the month.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+      - name: is_churned
+        description: Indicates a customer lost during the month.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false

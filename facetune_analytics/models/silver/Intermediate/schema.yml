@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: int_trial_conversion
+    description: >
+      User-level model for analyzing trial-to-paid conversion.
+      Grain: one row per user.
+
+    columns:
+      - name: user_id
+        description: Unique user identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: days_to_paid
+        description: Number of days until the first qualifying payment.
+
+      - name: has_started_trial
+        description: Indicates whether the user started a trial.
+        data_tests:
+          - not_null
+
+      - name: is_conversion_eligible
+        description: Indicates whether the conversion observation window is complete.
+        data_tests:
+          - not_null
+
+      - name: is_converted
+        description: Indicates whether the user converted to a paying customer.
+        data_tests:
+          - not_null
+
+  - name: int_paid_subscriptions
+    description: >
+      Paid subscriptions enriched with aggregated payment information.
+      Grain: one row per subscription.
+
+    columns:
+      - name: subscription_id
+        description: Unique subscription identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: User associated with the subscription.
+        data_tests:
+          - not_null
+
+      - name: paid_started_at
+        description: Start date of the paid subscription.
+        data_tests:
+          - not_null
+
+      - name: first_payment_at
+        description: Date of the first payment.
+
+      - name: last_payment_at
+        description: Date of the latest payment.
+
+      - name: total_payments
+        description: Total number of payments.
+        data_tests:
+          - not_null
+
+      - name: total_revenue_usd
+        description: Total subscription revenue in USD.
+        data_tests:
+          - not_null

@@ -1,0 +1,251 @@
+version: 2
+
+models:
+
+  - name: stg_users
+    description: >
+      Cleaned and standardized user data.
+      Grain: one row per user.
+
+    columns:
+      - name: user_id
+        description: Unique user identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: signup_at
+        description: User registration timestamp.
+        data_tests:
+          - not_null
+
+      - name: signup_date
+        description: User registration date.
+        data_tests:
+          - not_null
+
+      - name: country
+        description: User country.
+        data_tests:
+          - not_null
+
+      - name: platform
+        description: User device platform.
+        data_tests:
+          - not_null
+
+      - name: acquisition_channel
+        description: User acquisition channel.
+        data_tests:
+          - not_null
+
+
+  - name: stg_subscriptions
+    description: >
+      Cleaned subscription lifecycle data.
+      Grain: one row per subscription.
+
+    columns:
+      - name: subscription_id
+        description: Unique subscription identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: User associated with the subscription.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_users')
+              field: user_id
+
+      - name: plan
+        description: Subscription plan.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['monthly', 'annual']
+
+      - name: trial_started_at
+        description: Free trial start timestamp.
+        data_tests:
+          - not_null
+
+      - name: paid_started_at
+        description: Paid subscription start timestamp.
+
+      - name: cancelled_at
+        description: Subscription cancellation timestamp.
+
+      - name: status_as_of_nov30
+        description: Subscription status as of November 30, 2026.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - active
+                - cancel_pending
+                - expired
+                - trial_expired
+                - trialing
+
+      - name: price_usd
+        description: Subscription plan price in USD.
+        data_tests:
+          - not_null
+
+
+  - name: stg_payments
+    description: >
+      Cleaned payment transaction data.
+      Grain: one row per payment.
+
+    columns:
+      - name: payment_id
+        description: Unique payment identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: subscription_id
+        description: Subscription associated with the payment.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_subscriptions')
+              field: subscription_id
+
+      - name: user_id
+        description: User associated with the payment.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_users')
+              field: user_id
+
+      - name: paid_at
+        description: Payment timestamp.
+        data_tests:
+          - not_null
+
+      - name: paid_date
+        description: Payment date.
+        data_tests:
+          - not_null
+
+      - name: amount_usd
+        description: Payment amount in USD.
+        data_tests:
+          - not_null
+
+      - name: currency
+        description: Transaction currency.
+        data_tests:
+          - not_null
+
+      - name: payment_type
+        description: Type of payment transaction.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['initial', 'renewal']
+
+
+  - name: stg_events
+    description: >
+      Cleaned and deduplicated application events.
+      Grain: one row per event.
+      Latest ingested record is retained for each event.
+
+    columns:
+      - name: event_id
+        description: Unique event identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: User associated with the event.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_users')
+              field: user_id
+
+      - name: session_id
+        description: Session associated with the event.
+
+      - name: event_at
+        description: Event occurrence timestamp.
+        data_tests:
+          - not_null
+
+      - name: event_date
+        description: Event occurrence date.
+        data_tests:
+          - not_null
+
+      - name: ingested_at
+        description: Event ingestion timestamp.
+        data_tests:
+          - not_null
+
+      - name: event_name
+        description: Application event name.
+        data_tests:
+          - not_null
+
+      - name: feature
+        description: Application feature associated with the event.
+
+      - name: edit_id
+        description: Identifier of the editing operation.
+
+      - name: experiment_variant
+        description: Assigned experiment variant.
+
+      - name: ai_cost_usd
+        description: AI processing cost in USD.
+
+      - name: error_code
+        description: Error code associated with the event.
+
+      - name: subscription_id
+        description: Subscription associated with the event.
+
+
+  - name: stg_sessions
+    description: >
+      Cleaned application session data.
+      Grain: one row per session.
+
+    columns:
+      - name: session_id
+        description: Unique session identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: User associated with the session.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_users')
+              field: user_id
+
+      - name: started_at
+        description: Session start timestamp.
+        data_tests:
+          - not_null
+
+      - name: ended_at
+        description: Session end timestamp.
+        data_tests:
+          - not_null
+
+      - name: session_duration_seconds
+        description: Session duration in seconds.
+        data_tests:
+          - not_null
