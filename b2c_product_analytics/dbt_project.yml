@@ -1,8 +1,8 @@
-name: facetune_analytics
+name: b2c_product_analytics
 version: 1.0.0
 config-version: 2
 
-profile: facetune_analytics
+profile: b2c_product_analytics
 
 model-paths:
   - models
@@ -16,6 +16,7 @@ macro-paths:
   - macros
 snapshot-paths:
   - snapshots
+
 clean-targets:
   - target
   - dbt_packages
@@ -26,7 +27,7 @@ vars:
   data_as_of_date: '2026-11-30'
 
 models:
-  facetune_analytics:
+  b2c_product_analytics:
 
     silver:
       +schema: SILVER
