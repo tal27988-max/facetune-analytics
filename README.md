@@ -1,4 +1,4 @@
-# 🎨 Facetune Analytics | BI Engineering Project
+# 🎨 B2C Product Analytics | BI Engineering Project
 
 **Snowflake · dbt · SQL · Data Modeling · Data Quality · Power BI**
 
@@ -28,9 +28,9 @@
 
 ## 1. 🎯 סקירת הפרויקט | Project Overview
 
-פרויקט BI Engineering המדמה סביבת נתונים של אפליקציה המבוססת על מודל עסקי של מנויים בתשלום, בהשראת Facetune.
+פרויקט BI Engineering המדמה סביבת נתונים של אפליקציה המבוססת על מודל עסקי של מנויים בתשלום, בהשראת חברת B2C Product.
 
-הפרויקט מבוסס על נתונים סינתטיים ואינו משתמש בנתונים פנימיים של Facetune או Lightricks.
+הפרויקט מבוסס על נתונים סינתטיים ואינו משתמש בנתונים פנימיים של החברה
 
 מטרת הפרויקט היא להקים תשתית נתונים מקצה לקצה (End-to-End), החל מקליטת נתוני המקור ועד ליצירת מודלים עסקיים מוכנים לצריכה אנליטית ולהצגה באמצעות כלי BI.
 
@@ -209,7 +209,7 @@ flowchart TD
 ## 6. 📁 מבנה הפרויקט | dbt Project Structure
 
 ```text
-facetune_analytics/
+B2C Product_analytics/
 │
 ├── models/
 │   │
